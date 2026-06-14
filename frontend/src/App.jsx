@@ -1,4 +1,4 @@
-import { Routes, Route, Link, Navigate } from "react-router-dom";
+import { Routes, Route, Link, Navigate, useNavigate } from "react-router-dom";
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchUser, logout, setInitialized } from "./slices/authSlice";
@@ -17,6 +17,7 @@ import AdminEditManager from "./admin/AdminEditManager";
 import AdminEditProject from "./admin/AdminEditProject";
 function App() {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { isLoggedIn, initialized } = useSelector((state) => state.auth);
 
   useEffect(() => {
@@ -48,7 +49,10 @@ function App() {
         )}
         {initialized && isLoggedIn && (
           <div className="flex items-center justify-end px-4 py-4">
-            <button onClick={() => dispatch(logout())}>Logout</button>
+            <button onClick={() => {
+              dispatch(logout());
+              navigate('/login', { replace: true });
+            }}>Logout</button>
           </div>
         )}
         {/* <Link
@@ -71,8 +75,16 @@ function App() {
         />
         <Route path="/login" element={<Login />} />
         <Route path='/register' element={<Register/>}/>
-        <Route path="/projects/:id" element={<ProjectDetails />} />
-        <Route path="/projects/:id/edit" element={<ManagerEditProject />} />
+        <Route path="/projects/:id" element={
+          <PrivateRoute>
+            <ProjectDetails />
+          </PrivateRoute>
+        } />
+        <Route path="/projects/:id/edit" element={
+          <PrivateRoute>
+            <ManagerEditProject />
+          </PrivateRoute>
+        } />
         <Route
           path="/admin"
           element={

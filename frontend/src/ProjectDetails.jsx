@@ -264,7 +264,9 @@ export default function ProjectDetails() {
       padding: '6px 8px',
       fontSize: '12px',
       fontFamily: '"Segoe UI", Tahoma, Geneva, Verdana, sans-serif',
-      resize: 'vertical'
+      resize: 'vertical',
+      backgroundColor: '#ffffff',
+      color: '#000000'
     },
     commentBtn: {
       alignSelf: 'flex-start',
