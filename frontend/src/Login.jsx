@@ -1,15 +1,16 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, Link } from 'react-router-dom';
+import Joi from 'joi';
 import { loginUser, clearError } from './slices/authSlice';
-import { useEffect } from 'react';
 
 export default function Login() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { error, loading } = useSelector((state) => state.auth);
+  const { error: serverError, loading } = useSelector((state) => state.auth);
 
   const [formData, setFormData] = useState({ email: '', password: '' });
+  const [errors, setErrors] = useState({});
 
   useEffect(() => {
     dispatch(clearError());
@@ -17,12 +18,31 @@ export default function Login() {
 
   const inputClass =
     'w-full rounded border border-gray-300 bg-white px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500';
+  const errorClass = 'text-sm text-red-600 mt-1';
 
-  const handleChange = (e) =>
+  const schema = Joi.object({
+    email: Joi.string().email({ tlds: { allow: false } }).required().label('Email'),
+    password: Joi.string().min(8).required().label('Password'),
+  });
+
+  const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+    setErrors({ ...errors, [e.target.name]: '' });
+  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
+
+    const { error: validationError } = schema.validate(formData, { abortEarly: false });
+    if (validationError) {
+      const validationErrors = {};
+      validationError.details.forEach((item) => {
+        validationErrors[item.path[0]] = item.message;
+      });
+      setErrors(validationErrors);
+      return;
+    }
+
     dispatch(
       loginUser({
         formData,
@@ -40,9 +60,9 @@ export default function Login() {
         </h2>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          {error && (
+          {serverError && (
             <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-              {error}
+              {serverError}
             </div>
           )}
           <div>
@@ -57,6 +77,7 @@ export default function Login() {
               className={inputClass}
               autoComplete="email"
             />
+            {errors.email && <p className={errorClass}>{errors.email}</p>}
           </div>
 
           <div>
@@ -71,6 +92,7 @@ export default function Login() {
               className={inputClass}
               autoComplete="current-password"
             />
+            {errors.password && <p className={errorClass}>{errors.password}</p>}
           </div>
 
           <button
